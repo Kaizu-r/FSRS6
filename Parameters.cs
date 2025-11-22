@@ -1,0 +1,150 @@
+
+using System;
+using System.Collections.Generic;
+
+namespace Recall_Analysis
+{
+    public class Parameters
+    {
+        public double RequestRetention { get; set; }
+        public double MaximumInterval { get; set; }
+        public double[] W { get; set; }
+        public double Decay { get; set; }
+        public double Factor { get; set; }
+        public bool EnableShortTerm { get; set; }
+        public bool EnableFuzz { get; set; }
+        internal string seed;
+
+        public Parameters()
+        {
+            W = Weights.Default();
+        }
+
+        public static Parameters DefaultParam()
+        {
+            double decay = -0.5;
+            double factor = Math.Pow(0.9, 1.0 / decay) - 1;
+            return new Parameters
+            {
+                RequestRetention = 0.9,
+                MaximumInterval = 36500,
+                W = Weights.Default(),
+                Decay = decay,
+                Factor = factor,
+                EnableShortTerm = true,
+                EnableFuzz = false,
+                seed = ""
+            };
+        }
+
+        public double ForgettingCurve(double elapsedDays, double stability)
+        {
+            return Math.Pow(1 + Factor * elapsedDays / stability, Decay);
+        }
+
+        public double InitStability(Rating r)
+        {
+            int idx = (int)r - 1;
+            double val = W[idx];
+            return Math.Max(val, 0.1);
+        }
+
+        public double InitDifficulty(Rating r)
+        {
+            double d = W[4] - Math.Exp(W[5] * ((int)r - 1)) + 1;
+            return ConstrainDifficulty(d);
+        }
+
+        private static double ConstrainDifficulty(double d)
+        {
+            return Math.Min(Math.Max(d, 1.0), 10.0);
+        }
+
+        private static double LinearDamping(double deltaD, double oldD)
+        {
+            return (10.0 - oldD) * deltaD / 9.0;
+        }
+
+        public double NextInterval(double s, double elapsedDays)
+        {
+            double newInterval = s / Factor * (Math.Pow(RequestRetention, 1.0 / Decay) - 1.0);
+            double rounded = Math.Round(newInterval);
+            double clamped = Math.Max(Math.Min(rounded, MaximumInterval), 1);
+            return ApplyFuzz(clamped, elapsedDays, EnableFuzz);
+        }
+
+        public double ApplyFuzz(double ivl, double elapsedDays, bool enableFuzz)
+        {
+            if (!enableFuzz || ivl < 2.5) return ivl;
+
+            var gen = Alea.New(seed);
+            double fuzzFactor = gen.Double();
+            (int minIvl, int maxIvl) = GetFuzzRange(ivl, elapsedDays, MaximumInterval);
+            return Math.Floor(fuzzFactor * (maxIvl - minIvl + 1)) + minIvl;
+        }
+
+        private (int, int) GetFuzzRange(double interval, double elapsedDays, double maximumInterval)
+        {
+            var ranges = new (double Start, double End, double Factor)[] {
+                (2.5, 7.0, 0.15),
+                (7.0, 20.0, 0.1),
+                (20.0, double.PositiveInfinity, 0.05)
+            };
+
+            double delta = 1.0;
+            foreach (var r in ranges)
+            {
+                delta += r.Factor * Math.Max(Math.Min(interval, r.End) - r.Start, 0.0);
+            }
+
+            interval = Math.Min(interval, maximumInterval);
+            double minIvlFloat = Math.Max(2.0, Math.Round(interval - delta));
+            double maxIvlFloat = Math.Min(Math.Round(interval + delta), maximumInterval);
+
+            if (interval > elapsedDays)
+            {
+                minIvlFloat = Math.Max(minIvlFloat, elapsedDays + 1);
+            }
+            minIvlFloat = Math.Min(minIvlFloat, maxIvlFloat);
+
+            return ((int)minIvlFloat, (int)maxIvlFloat);
+        }
+
+        public double NextDifficulty(double d, Rating r)
+        {
+            double deltaD = -W[6] * ((int)r - 3);
+            double nextD = d + LinearDamping(deltaD, d);
+            double init = InitDifficulty(Rating.Easy);
+            return ConstrainDifficulty(MeanReversion(init, nextD));
+        }
+
+        public double ShortTermStability(double s, Rating r)
+        {
+            return s * Math.Exp(W[17] * ((int)r - 3 + W[18]));
+        }
+
+        public double MeanReversion(double init, double current)
+        {
+            return W[7] * init + (1 - W[7]) * current;
+        }
+
+        public double NextRecallStability(double d, double s, double r, Rating rating)
+        {
+            double hardPenalty = rating == Rating.Hard ? W[15] : 1.0;
+            double easyBonus = rating == Rating.Easy ? W[16] : 1.0;
+            return s * (1 + Math.Exp(W[8])) *
+                (11 - d) *
+                Math.Pow(s, -W[9]) *
+                (Math.Exp((1 - r) * W[10]) - 1) *
+                hardPenalty * easyBonus;
+        }
+
+        public double NextForgetStability(double d, double s, double r)
+        {
+            return W[11] *
+                Math.Pow(d, -W[12]) *
+                (Math.Pow(s + 1, W[13]) - 1) *
+                Math.Exp((1 - r) * W[14]);
+        }
+    }
+}

@@ -1,0 +1,14 @@
+C:\Users\User\RiderProjects\Recall Analysis\bin\Debug\net9.0\Recall Analysis.exe
+C:\Users\User\RiderProjects\Recall Analysis\bin\Debug\net9.0\Recall Analysis.deps.json
+C:\Users\User\RiderProjects\Recall Analysis\bin\Debug\net9.0\Recall Analysis.runtimeconfig.json
+C:\Users\User\RiderProjects\Recall Analysis\bin\Debug\net9.0\Recall Analysis.dll
+C:\Users\User\RiderProjects\Recall Analysis\bin\Debug\net9.0\Recall Analysis.pdb
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.AssemblyInfoInputs.cache
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.AssemblyInfo.cs
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.csproj.CoreCompileInputs.cache
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.dll
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\refint\Recall Analysis.dll
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.pdb
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.genruntimeconfig.cache
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\ref\Recall Analysis.dll
