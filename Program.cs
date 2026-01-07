@@ -16,17 +16,21 @@ namespace Recall_Analysis
             
             int cardCount = 5;
             var cards = new List<Card>(cardCount);
-            var remaining = new Dictionary<int, int>(cardCount);
+            int[] remaining = new int[cardCount];
+
+            var grades = new[] { Rating.Again, Rating.Hard, Rating.Good, Rating.Easy };
+
+            int rounds = 3;
 
             for (int i = 0; i < cardCount; i++)
             {
                 var card = new Card
                 {
-                    Difficulty = 1.0 + rnd.NextDouble() * 9.0,
-                    Stability = 0.5 + rnd.NextDouble() * 19.5,
-                    Reps = (ulong)rnd.Next(0, 10),
-                    Lapses = (ulong)rnd.Next(0, 3),
-                    State = (rnd.NextDouble() < 0.5) ? State.New : State.Review
+                    Difficulty = parameters.InitDifficulty(Rating.Easy),
+                    Stability = parameters.InitStability(Rating.Easy),
+                    Reps = 0,
+                    Lapses = 0,
+                    State = State.New
                 };
 
                 //set random last review for old cards
@@ -36,15 +40,17 @@ namespace Recall_Analysis
                 }
 
                 cards.Add(card);
-                remaining[i] = rnd.Next(1, 4); 
+                remaining[i] = rounds;
                 Console.WriteLine($"Card {i + 1} initial: State={card.State}, Difficulty={card.Difficulty:F3}, Stability={card.Stability:F3}, LastReview={card.LastReview}, TargetReviews={remaining[i]}");
+
+                
             }
 
             Console.WriteLine();
             int step = 0;
 
             // Continue until all remaining counts reach zero
-            while (remaining.Values.Any(v => v > 0))
+            while (remaining.Max() > 0)
             {
                 step++;
 
@@ -62,7 +68,7 @@ namespace Recall_Analysis
                     }
                 }
 
-                if (nextIndex == -1) break; // defensive
+                if (nextIndex == -1) break;
 
                 // advance time to the card's due if needed
                 if (now < earliest) now = earliest;
@@ -73,24 +79,27 @@ namespace Recall_Analysis
                 double retrievability = fsrs.GetRetrievability(card, now);
 
                 // pick a random grade and perform the review
-                var grades = new[] { Rating.Again, Rating.Hard, Rating.Good, Rating.Easy };
-                var grade = grades[rnd.Next(grades.Length)];
+                var grade = grades[rnd.Next(0, 4)];
+                if (remaining[nextIndex] > rounds - 1)
+                {
+                    grade = grades[rnd.Next(0, 1)];
+                }
 
                 var result = fsrs.Next(card, now, grade);
 
                 // print result
-                Console.WriteLine($"Step {step,2} - Card {nextIndex + 1}: Grade={grade}, Interval(days)={result.Card.ScheduledDays}, Difficulty={result.Card.Difficulty:F3}, Retrievability(pre)={retrievability:F3}, Stability={result.Card.Stability:F3}, RemainingBefore={remaining[nextIndex]}");
+                Console.WriteLine($"Step {step,2} - Card {nextIndex + 1}: Grade={grade}, Interval(days)={result.Card.ScheduledDays}, Difficulty={result.Card.Difficulty:F3}, Retrievability(pre)={retrievability:F3}, Stability={result.Card.Stability:F3}");
 
                 // update card and remaining count
                 cards[nextIndex] = result.Card;
-                remaining[nextIndex] = Math.Max(0, remaining[nextIndex] - 1);
+                remaining[nextIndex]--;
 
                 // advance time slightly to emulate session progression
                 now = now.AddMinutes(1);
             }
 
             Console.WriteLine();
-            Console.WriteLine("Session complete. Final card states:");
+            Console.WriteLine("Final card states:");
             for (int i = 0; i < cards.Count; i++)
             {
                 var c = cards[i];

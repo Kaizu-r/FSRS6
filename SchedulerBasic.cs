@@ -60,6 +60,7 @@ namespace Recall_Analysis
             double interval = s.current.ElapsedDays;
             next.Difficulty = p.NextDifficulty(s.last.Difficulty, grade);
             next.Stability = p.ShortTermStability(s.last.Stability, grade);
+         
 
             switch (grade)
             {
@@ -140,6 +141,7 @@ namespace Recall_Analysis
 
             e.Difficulty = p.NextDifficulty(difficulty, Rating.Easy);
             e.Stability = p.NextRecallStability(difficulty, stability, retrievability, Rating.Easy);
+            
         }
 
         private void NextInterval(Card a, Card h, Card g, Card e, double elapsedDays)

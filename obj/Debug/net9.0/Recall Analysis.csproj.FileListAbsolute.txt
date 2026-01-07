@@ -12,3 +12,4 @@ C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\refint\Recall Analy
 C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.pdb
 C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.genruntimeconfig.cache
 C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\ref\Recall Analysis.dll
+C:\Users\User\RiderProjects\Recall Analysis\obj\Debug\net9.0\Recall Analysis.sourcelink.json

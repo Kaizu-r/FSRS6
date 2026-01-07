@@ -15,6 +15,9 @@ namespace Recall_Analysis
         public bool EnableFuzz { get; set; }
         internal string seed;
 
+        private const double MinStability = 0.01;
+        private const double MinRetrievability = 0.0001;
+
         public Parameters()
         {
             W = Weights.Default();
@@ -22,12 +25,13 @@ namespace Recall_Analysis
 
         public static Parameters DefaultParam()
         {
-            double decay = -0.5;
-            double factor = Math.Pow(0.9, 1.0 / decay) - 1;
+            double DR = 0.95;
+            double decay = 0.0658;
+            double factor = Math.Pow(DR, 1.0 / decay) - 1;
             return new Parameters
             {
                 RequestRetention = 0.9,
-                MaximumInterval = 36500,
+                MaximumInterval = 365,
                 W = Weights.Default(),
                 Decay = decay,
                 Factor = factor,
@@ -39,19 +43,27 @@ namespace Recall_Analysis
 
         public double ForgettingCurve(double elapsedDays, double stability)
         {
-            return Math.Pow(1 + Factor * elapsedDays / stability, Decay);
+            double s = Math.Max(stability, MinStability);
+            double val = Math.Pow(1 + Factor * elapsedDays / stability, Decay);
+            
+            if(double.IsNaN(val) || double.IsInfinity(val) || val <= 0)
+            {
+                val = MinRetrievability;
+            }
+
+            return val;
         }
 
         public double InitStability(Rating r)
         {
             int idx = (int)r - 1;
             double val = W[idx];
-            return Math.Max(val, 0.1);
+            return Math.Max(val, MinStability);
         }
 
         public double InitDifficulty(Rating r)
         {
-            double d = W[4] - Math.Exp(W[5] * ((int)r - 1)) + 1;
+            double d = W[4] - Math.Exp(W[5] * ((float)r - 1)) + 1;
             return ConstrainDifficulty(d);
         }
 
@@ -112,15 +124,16 @@ namespace Recall_Analysis
 
         public double NextDifficulty(double d, Rating r)
         {
-            double deltaD = -W[6] * ((int)r - 3);
+            double deltaD = -W[6] * (float)(r - 3);
             double nextD = d + LinearDamping(deltaD, d);
-            double init = InitDifficulty(Rating.Easy);
+            double init = InitDifficulty(Rating.Hard);
             return ConstrainDifficulty(MeanReversion(init, nextD));
         }
 
         public double ShortTermStability(double s, Rating r)
         {
-            return s * Math.Exp(W[17] * ((int)r - 3 + W[18]));
+            double baseS = Math.Max(s, MinStability);
+            return baseS * Math.Exp(W[17] * ((float)(r - 3) + W[18]));
         }
 
         public double MeanReversion(double init, double current)
@@ -132,19 +145,43 @@ namespace Recall_Analysis
         {
             double hardPenalty = rating == Rating.Hard ? W[15] : 1.0;
             double easyBonus = rating == Rating.Easy ? W[16] : 1.0;
-            return s * (1 + Math.Exp(W[8])) *
+
+            // clamp input stability to avoid raising zero to a negative power
+            double baseS = Math.Max(s, MinStability);
+
+            double multiplier = 1 + Math.Exp(W[8]) *
                 (11 - d) *
-                Math.Pow(s, -W[9]) *
+                Math.Pow(baseS, -W[9]) *
                 (Math.Exp((1 - r) * W[10]) - 1) *
                 hardPenalty * easyBonus;
+
+            double next = s * multiplier;
+
+            // guard: ensure finite and sensible minimum
+            if (double.IsNaN(next) || double.IsInfinity(next) || next <= 0)
+            {
+                next = MinStability;
+            }
+
+            return next;
         }
 
         public double NextForgetStability(double d, double s, double r)
         {
-            return W[11] *
+            // clamp input stability to avoid pathological inputs
+            double baseS = Math.Max(s, MinStability);
+
+            double next = W[11] *
                 Math.Pow(d, -W[12]) *
-                (Math.Pow(s + 1, W[13]) - 1) *
+                (Math.Pow(baseS + 1, W[13]) - 1) *
                 Math.Exp((1 - r) * W[14]);
+
+            if (double.IsNaN(next) || double.IsInfinity(next) || next <= 0)
+            {
+                next = MinStability;
+            }
+
+            return next;
         }
     }
 }
