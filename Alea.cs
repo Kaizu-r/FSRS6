@@ -4,6 +4,8 @@ using System.Text;
 
 namespace Recall_Analysis
 {
+    
+    //important for fuzz, probably dont touch
     public struct AleaState
     {
         public double C, S0, S1, S2;

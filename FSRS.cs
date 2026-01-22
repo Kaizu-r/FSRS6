@@ -3,6 +3,8 @@ using System;
 
 namespace Recall_Analysis
 {
+    
+    //this is what you will actually use
     public class FSRS
     {
         public Parameters Parameters { get; }
@@ -14,12 +16,14 @@ namespace Recall_Analysis
 
         public static FSRS NewFSRS(Parameters p) => new FSRS(p);
 
+        
         public RecordLog Repeat(Card card, DateTime now)
         {
             var scheduler = SchedulerFactory.SchedulerFor(Parameters, card, now);
             return scheduler.Preview();
         }
 
+        //call after user reviews a card
         public SchedulingInfo Next(Card card, DateTime now, Rating grade)
         {
             var scheduler = SchedulerFactory.SchedulerFor(Parameters, card, now);

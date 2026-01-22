@@ -3,6 +3,7 @@ using System;
 
 namespace Recall_Analysis
 {
+    //FSRS implements this if short term scheduler is true in Parameters
     public class LongTermScheduler : IImplScheduler
     {
         private readonly Scheduler s;

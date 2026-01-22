@@ -3,6 +3,7 @@ using System;
 
 namespace Recall_Analysis
 {
+    //modify based on optimizer's results
     public static class Weights
     {
         public static double[] Default()

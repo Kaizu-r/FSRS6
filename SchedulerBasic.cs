@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace Recall_Analysis
 {
+    //FSRS implements this if short term scheduler is true in Parameters
     public class BasicScheduler : IImplScheduler
     {
         private readonly Scheduler s;
@@ -13,7 +14,8 @@ namespace Recall_Analysis
         {
             s = scheduler;
         }
-
+        
+        //setup card upon creation
         public SchedulingInfo NewState(Rating grade)
         {
             if (s.next.TryGetValue(grade, out var exist)) return exist;
@@ -22,6 +24,7 @@ namespace Recall_Analysis
             next.Difficulty = p.InitDifficulty(grade);
             next.Stability = p.InitStability(grade);
 
+            //ensures card is scheduled on the same day except if initial grade is easy
             switch (grade)
             {
                 case Rating.Again:

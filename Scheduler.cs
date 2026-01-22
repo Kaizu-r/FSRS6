@@ -11,6 +11,7 @@ namespace Recall_Analysis
         SchedulingInfo ReviewState(Rating grade);
     }
 
+    //the scheduling algorithm for fsrs
     public class Scheduler
     {
         internal Parameters parameters;
@@ -45,7 +46,7 @@ namespace Recall_Analysis
                 case State.New:
                     item = impl.NewState(grade);
                     break;
-                case State.Learning:
+                case State.Learning:    
                 case State.Relearning:
                     item = impl.LearningState(grade);
                     break;
@@ -75,6 +76,7 @@ namespace Recall_Analysis
             };
         }
 
+        //called whenever a card is reviewed
         public static Scheduler NewScheduler(Parameters p, Card card, DateTime now, Func<Scheduler, IImplScheduler> createImpl)
         {
             var s = new Scheduler(p)

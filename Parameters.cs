@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace Recall_Analysis
 {
+    //FSRS computations, dont do anything here
     public class Parameters
     {
         public double RequestRetention { get; set; }

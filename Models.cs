@@ -1,6 +1,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace Recall_Analysis
 {
@@ -10,6 +11,13 @@ namespace Recall_Analysis
 
     public class Card
     {
+        //add DB specific properties if needed
+        
+        //sample primary key for testing only
+        public int Id { get; private set; }
+        private static int nextId;
+        
+        //FSRS PROPERTIES
         public DateTime Due { get; set; }
         public double Stability { get; set; }
         public double Difficulty { get; set; }
@@ -31,6 +39,9 @@ namespace Recall_Analysis
             Lapses = 0;
             State = State.New;
             LastReview = DateTime.MinValue;
+            
+            //auto increment for test id
+            Id = Interlocked.Increment(ref nextId);
         }
 
         public Card Clone()
@@ -57,5 +68,16 @@ namespace Recall_Analysis
     public class RecordLog : Dictionary<Rating, SchedulingInfo>
     {
         public RecordLog() : base() { }
+    }
+
+    public class ReviewHistory
+    {
+        public int CardId { get; private set; }
+        public ICollection<ReviewLog> ReviewLogs { get; private set; } = new List<ReviewLog>();
+
+        public ReviewHistory(int cardId)
+        {
+            CardId = cardId;
+        }
     }
 }

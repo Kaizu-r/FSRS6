@@ -13,98 +13,86 @@ namespace Recall_Analysis
             var fsrs = FSRS.NewFSRS(parameters);
             var rnd = new Random();
             var now = DateTime.UtcNow;
+
+            var db = new DbTest();
             
             int cardCount = 5;
             var cards = new List<Card>(cardCount);
-            int[] remaining = new int[cardCount];
 
             var grades = new[] { Rating.Again, Rating.Hard, Rating.Good, Rating.Easy };
-
-            int rounds = 3;
-
-            for (int i = 0; i < cardCount; i++)
+            
+           
+            for(int i = 0; i < cardCount; i++)
             {
-                var card = new Card
+                var card = new Card()
                 {
                     Difficulty = parameters.InitDifficulty(Rating.Easy),
                     Stability = parameters.InitStability(Rating.Easy),
-                    Reps = 0,
-                    Lapses = 0,
-                    State = State.New
+                    State = State.New,
+                    Due = now
                 };
-
-                //set random last review for old cards
-                if (card.State != State.New)
-                {
-                    card.LastReview = now.AddDays(-rnd.Next(1, 90));
-                }
-
                 cards.Add(card);
-                remaining[i] = rounds;
-                Console.WriteLine($"Card {i + 1} initial: State={card.State}, Difficulty={card.Difficulty:F3}, Stability={card.Stability:F3}, LastReview={card.LastReview}, TargetReviews={remaining[i]}");
 
-                
+            }
+            
+            //simulate reviews
+            int reviewsPerCard = 10;
+            int[] reviews = new int[cardCount];
+            for (int i = 0; i < cardCount; i++)
+            {
+                reviews[i] = reviewsPerCard;
             }
 
-            Console.WriteLine();
-            int step = 0;
-
-            // Continue until all remaining counts reach zero
-            while (remaining.Max() > 0)
+            while (reviews.Max() > 0)
             {
-                step++;
-
-                // pick index of card with earliest effective due (treat MinValue as now)
-                int nextIndex = -1;
-                DateTime earliest = DateTime.MaxValue;
-                for (int i = 0; i < cards.Count; i++)
+                //find next card to review
+                DateTime nextDue = DateTime.MaxValue;
+                int nextCardIndex = -1;
+                for (int i = 0; i < cardCount; i++)
                 {
-                    if (remaining[i] <= 0) continue;
-                    var due = cards[i].Due == DateTime.MinValue ? now : cards[i].Due;
-                    if (due < earliest)
+                    if (reviews[i] == 0) continue;
+                    if (cards[i].Due < nextDue)
                     {
-                        earliest = due;
-                        nextIndex = i;
+                        nextDue = cards[i].Due;
+                        nextCardIndex = i;
                     }
                 }
-
-                if (nextIndex == -1) break;
-
-                // advance time to the card's due if needed
-                if (now < earliest) now = earliest;
-
-                var card = cards[nextIndex];
-
-                // compute retrievability before applying the review
-                double retrievability = fsrs.GetRetrievability(card, now);
-
-                // pick a random grade and perform the review
-                var grade = grades[rnd.Next(0, 4)];
-                if (remaining[nextIndex] > rounds - 1)
+                
+                if (nextCardIndex == -1) break; //no more cards to review
+                
+                var card = cards[nextCardIndex];
+                now = card.Due;
+                var rating = grades[rnd.Next(grades.Length)];
+                if(reviews[nextCardIndex] > reviewsPerCard - 2)
                 {
-                    grade = grades[rnd.Next(0, 1)];
+                    rating = grades[0];
                 }
-
-                var result = fsrs.Next(card, now, grade);
-
-                // print result
-                Console.WriteLine($"Step {step,2} - Card {nextIndex + 1}: Grade={grade}, Interval(days)={result.Card.ScheduledDays}, Difficulty={result.Card.Difficulty:F3}, Retrievability(pre)={retrievability:F3}, Stability={result.Card.Stability:F3}");
-
-                // update card and remaining count
-                cards[nextIndex] = result.Card;
-                remaining[nextIndex]--;
-
-                // advance time slightly to emulate session progression
-                now = now.AddMinutes(1);
+                
+                var result = fsrs.Next(card, now, rating);
+                cards[nextCardIndex] = result.Card;
+                reviews[nextCardIndex]--;
+                
             }
+            
 
-            Console.WriteLine();
-            Console.WriteLine("Final card states:");
-            for (int i = 0; i < cards.Count; i++)
+            foreach (var card in cards)
             {
-                var c = cards[i];
-                Console.WriteLine($"Card {i + 1}: State={c.State}, Due={c.Due}, ScheduledDays={c.ScheduledDays}, Difficulty={c.Difficulty:F3}, Stability={c.Stability:F3}, Reps={c.Reps}, Lapses={c.Lapses}");
+                Console.WriteLine(
+                    $"Card ID: {card.Id}, State: {card.State}, Due: {card.Due}, Stability: {card.Stability:F2}, Difficulty: {card.Difficulty:F2}, Interval: {card.ScheduledDays} days");
+                
+                db.AddCard(card);
             }
+            
+            /*
+            db.Load();
+            cards = db.GetAllCards();
+            
+            foreach (var card in cards)
+            {
+                Console.WriteLine(
+                    $"Card ID: {card.Id}, State: {card.State}, Due: {card.Due}, Stability: {card.Stability:F2}, Difficulty: {card.Difficulty:F2}, Interval: {card.ScheduledDays} days");
+            }
+            */
         }
     }
 }
