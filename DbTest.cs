@@ -6,6 +6,10 @@ namespace Recall_Analysis;
 
 
 //for testing only, remove once DB is implemented
+/*
+ * for DB, implement this type of relationship
+ *  1 Card -> 1 ReviewHistory -> Many ReviewLog
+ */
 public class DbTest
 {
     public List<Card> Cards { get; set; } = new List<Card>();

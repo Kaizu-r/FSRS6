@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Recall Analysis")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5be662fce49eb6dd3d8cb7256bf3334bd85dac6d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7b1e901b85c597b3ed3a2dbc54ec9fca2ee32b84")]
 [assembly: System.Reflection.AssemblyProductAttribute("Recall Analysis")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Recall Analysis")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
